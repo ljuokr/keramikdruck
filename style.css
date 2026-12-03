@@ -392,6 +392,7 @@ figure img { display: block; width: 100%; height: auto; object-fit: contain; }
   border: 2px solid #087d84;
 }
 .skip-link:focus { top: 8px; }
+main:focus { outline: none; }
 
 /* --- Breite Bildschirme --- */
 @media (min-width: 1600px) {

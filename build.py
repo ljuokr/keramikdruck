@@ -236,7 +236,9 @@ function show(slug, anchor) {
   requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: changed ? 'instant' : 'smooth' }));
 }
 
-function route() {
+function route(e) {
+  // Der Skip-Link ist kein Seitenwechsel. Beim Laden mit #main trotzdem die erste Seite einrichten.
+  if (e && location.hash === '#main') { document.getElementById('main').focus(); return; }
   const [slug, anchor] = decodeURIComponent(location.hash.slice(1)).split('/');
   show(slug, anchor);
 }
@@ -349,7 +351,15 @@ addEventListener('beforeprint', () => document.querySelectorAll('details').forEa
       + '&t=' + encodeURIComponent(document.title) + '&r=' + encodeURIComponent(referrer)
       + '&rnd=' + Math.random().toString(36).slice(2);
   };
-  zaehle(document.referrer);
+  // Wer ueber die Ordner-Adresse kommt, landet via index.html hier, und der Browser nennt diese
+  // Weiterleitung als Herkunft. index.html gibt darum die echte Herkunft im Tab mit.
+  let herkunft = document.referrer;
+  try {
+    const mitgegeben = sessionStorage.getItem('herkunft');
+    sessionStorage.removeItem('herkunft');
+    if (mitgegeben !== null) herkunft = mitgegeben;
+  } catch {}
+  zaehle(herkunft);
   addEventListener('hashchange', () => zaehle(''));
 })();
 """
@@ -394,7 +404,7 @@ def build() -> None:
 <output class="search-count" hidden></output>
 <ul hidden></ul>
 </section>
-<main id="main">{body}</main>
+<main id="main" tabindex="-1">{body}</main>
 </div>
 <script>{script}</script>
 </body>
